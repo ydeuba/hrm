@@ -35,7 +35,7 @@ _Non-obvious failures and what to do instead._
   These are not satisfied by chat-produced artifacts. The generated Prisma client lives in `/generated` (outside `src`) so the banned-pattern scan ignores it.
 - Next.js 16 renamed `middleware.ts` to `proxy.ts`.
 - Pinned toolchain (E-00-01):
-  - next 16.4.1 (so the gate file is `proxy.ts`), react 19.3.1
+  - next 16.4.6 (so the gate file is `proxy.ts`), react 19.3.1. Bumped from 16.4.1 on 2026-11-19 for GHSA-mfr8-8qww-v76h / GHSA-vc7v-qv4w-wrv8; eslint 10.15.0 + typescript-eslint 8.73.0 for the minimatch advisory
   - **typescript 6.0.3, not 7**: TS 7 has only an unstable API, which typescript-eslint and the Next type-check can't use
   - prisma and @prisma/client **7.10.0** (npm `latest` is an 8.0 RC — don't use it), @prisma/adapter-better-sqlite3 7.10.0 + better-sqlite3 ^12
   - SheetJS from the CDN tgz 0.20.3
@@ -46,6 +46,7 @@ _Non-obvious failures and what to do instead._
 
 - e2e specs share one fresh DB per run, in alphabetical order with 1 worker: `kpi-dashboard.spec.ts` performs the sample import, and destructive flows live in `z-data-maintenance.spec.ts` so they run last. Running a later spec alone fails for lack of data, so run it together with `kpi-dashboard.spec.ts`.
 - Vitest: integration files each argon2-hash and import in `beforeAll`; keep `maxWorkers: '50%'` and `hookTimeout: 60_000`, or hooks time out and the login-timing test flakes.
+- Vitest on Windows: run from `D:\myprojects\hrm`, not `d:\...`. A lowercase drive letter in the cwd loads vitest twice, and every file fails with "Vitest failed to find the runner" / "reading 'config'" and 0 tests.
 - SheetJS `CFB.find` fails on nested zip paths and ignores the UTF-8 name flag; look entries up via `FullPaths`/`FileIndex` in tests.
 - Dashboard dataset p95 varies 184–350 ms between sessions on the same code (laptop thermal/power state). Compare against the 500 ms limit, not between runs.
 
