@@ -49,7 +49,7 @@ describe('exports (E-07-02 / E-07-03)', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-disposition')).toBe(`attachment; filename="cloudtech-kpi_${ds.range.from}-${ds.range.to}_${today()}.xlsx"`);
     const rows = await sheetRows(res);
-    expect(rows[0]?.slice(0, 10)).toEqual(['Rank', 'Name', 'Team', 'Designation', 'Sprints', 'Total', 'Avg score', 'Last 3', 'Momentum', 'Rating']);
+    expect(rows[0]?.slice(0, 10)).toEqual(['Rank', 'Name', 'Team', 'Designation', 'Sprints', 'Total', 'Avg score', 'Last 6', 'Momentum', 'Rating']);
     expect(rows[0]?.slice(10)).toEqual(ds.sprints);
     expect(rows).toHaveLength(ds.engineers.filter((e: { status: string }) => e.status === 'ACTIVE').length + 1);
   });

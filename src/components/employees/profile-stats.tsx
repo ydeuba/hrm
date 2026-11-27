@@ -21,7 +21,7 @@ export function ProfileStats({ m, bands }: Readonly<{ m: EngineerMetrics; bands:
       <Mini label="Total">{fmt2(m.total)}</Mini>
       <Mini label="Sprints">{m.sprintsCounted}</Mini>
       <Mini label="Rating"><span className="text-sm"><BandPill band={m.band} bands={bands} /></span></Mini>
-      <Mini label="Last 3">{fmt2(m.last3)}</Mini>
+      <Mini label="Last 6">{fmt2(m.last6)}</Mini>
       <Mini label="Momentum"><span className="text-base"><DeltaText value={m.momentum} /></span></Mini>
       <Mini label="Best / worst"><span className="text-base">{m.best === null ? '—' : `${fmt2(m.best)} / ${fmt2(m.worst)}`}</span></Mini>
       <Mini label="Variability"><span className="text-base">{m.spread === null ? '—' : `±${m.spread.toFixed(2)}`}</span></Mini>

@@ -6,7 +6,7 @@ import type { BandDef } from '@/domain/settings/kpi-settings';
 import { fmt2 } from '@/components/format';
 import { BandPill, DeltaText } from './band';
 
-type SortKey = 'rank' | 'name' | 'team' | 'designation' | 'sprints' | 'total' | 'average' | 'last3' | 'momentum' | 'rating';
+type SortKey = 'rank' | 'name' | 'team' | 'designation' | 'sprints' | 'total' | 'average' | 'last6' | 'momentum' | 'rating';
 
 const COLUMNS: { key: SortKey; label: string; numeric: boolean }[] = [
   { key: 'rank', label: 'Rank', numeric: true },
@@ -16,7 +16,7 @@ const COLUMNS: { key: SortKey; label: string; numeric: boolean }[] = [
   { key: 'sprints', label: 'Sprints', numeric: true },
   { key: 'total', label: 'Total', numeric: true },
   { key: 'average', label: 'Avg score', numeric: true },
-  { key: 'last3', label: 'Last 3', numeric: true },
+  { key: 'last6', label: 'Last 6', numeric: true },
   { key: 'momentum', label: 'Momentum', numeric: true },
   { key: 'rating', label: 'Rating', numeric: false },
 ];
@@ -28,7 +28,7 @@ function value(r: EngineerRow, key: SortKey): string | number | null {
   const m = r.metrics;
   const map: Record<SortKey, string | number | null> = {
     rank: r.overallRank, name: r.name, team: r.team, designation: r.designation, sprints: m.sprintsCounted,
-    total: m.total, average: m.average, last3: m.last3, momentum: m.momentum, rating: m.average,
+    total: m.total, average: m.average, last6: m.last6, momentum: m.momentum, rating: m.average,
   };
   return map[key];
 }
@@ -100,7 +100,7 @@ export function EngineerTable({ rows, bands, onOpen }: Readonly<{ rows: readonly
                   <td className="tabular px-2.5 py-2 text-right font-bold" title={needsPrecision(sorted, i) ? `Exact average ${r.metrics.average?.toFixed(3)}` : undefined}>
                     {fmt2(r.metrics.displayAverage)}
                   </td>
-                  <td className="tabular px-2.5 py-2 text-right">{fmt2(r.metrics.last3)}</td>
+                  <td className="tabular px-2.5 py-2 text-right">{fmt2(r.metrics.last6)}</td>
                   <td className="tabular px-2.5 py-2 text-right"><DeltaText value={r.metrics.momentum} /></td>
                   <td className="px-2.5 py-2"><BandPill band={r.metrics.band} bands={bands} /></td>
                 </tr>

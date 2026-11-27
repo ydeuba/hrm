@@ -107,6 +107,12 @@ describe('metrics (E-04-01)', () => {
     expect(metrics([5, 5, 5, 8, 8, 8]).momentum).toBeCloseTo(3);
   });
 
+  it('last6 averages the last 6 scored sprints, or all of them when fewer', () => {
+    expect(metrics([1, 2, 3, 4, 5, 6, 7, 8]).last6).toBeCloseTo(5.5);
+    expect(metrics([6, 'RUN', 8, 'N/A', 10]).last6).toBeCloseTo(8);
+    expect(metrics(['RUN', null]).last6).toBeNull();
+  });
+
   it('displayAverageOf handles empty input', () => {
     expect(displayAverageOf(0, 0)).toBeNull();
     expect(displayAverageOf(1599, 2)).toBe(8);

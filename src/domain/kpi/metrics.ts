@@ -16,6 +16,8 @@ export interface EngineerMetrics {
   readonly displayAverage: number | null;
   readonly last3: number | null;
   readonly prior3: number | null;
+  /** Average of the last 6 scored sprints (all of them when fewer); shown as "Last 6". */
+  readonly last6: number | null;
   readonly momentum: number | null;
   readonly best: number | null;
   readonly worst: number | null;
@@ -66,6 +68,7 @@ export function computeEngineerMetrics(cells: readonly ScoreCell[], settings: Me
     average: has ? totalCenti / count / 100 : null,
     displayAverage,
     ...momentumOf(values, settings.momentumMinSprints),
+    last6: has ? mean(values.slice(-6)) : null,
     best: has ? Math.max(...values) : null,
     worst: has ? Math.min(...values) : null,
     spread: populationSd(values),

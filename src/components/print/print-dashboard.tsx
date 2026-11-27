@@ -25,7 +25,7 @@ export function describeFilters(f: DashboardFilters, bands: readonly BandDef[]):
 
 function PrintTable({ rows, bands }: Readonly<{ rows: readonly EngineerRow[]; bands: readonly BandDef[] }>) {
   const sorted = [...rows].sort((a, b) => (a.overallRank ?? 1e9) - (b.overallRank ?? 1e9) || a.name.localeCompare(b.name));
-  const heads = ['Rank', 'Name', 'Team', 'Designation', 'Sprints', 'Total', 'Avg', 'Last 3', 'Momentum', 'Rating'];
+  const heads = ['Rank', 'Name', 'Team', 'Designation', 'Sprints', 'Total', 'Avg', 'Last 6', 'Momentum', 'Rating'];
   return (
     <div role="region" aria-label="Engineers" className="mt-4">
       <h2 className="mb-2 text-sm font-bold text-navy">Engineers ({sorted.length})</h2>
@@ -43,7 +43,7 @@ function PrintTable({ rows, bands }: Readonly<{ rows: readonly EngineerRow[]; ba
               <td className="tabular px-1.5 py-1 text-right">{r.metrics.sprintsCounted}</td>
               <td className="tabular px-1.5 py-1 text-right">{fmt2(r.metrics.total)}</td>
               <td className="tabular px-1.5 py-1 text-right font-bold">{fmt2(r.metrics.displayAverage)}</td>
-              <td className="tabular px-1.5 py-1 text-right">{fmt2(r.metrics.last3)}</td>
+              <td className="tabular px-1.5 py-1 text-right">{fmt2(r.metrics.last6)}</td>
               <td className="tabular px-1.5 py-1 text-right"><DeltaText value={r.metrics.momentum} /></td>
               <td className="px-1.5 py-1"><BandPill band={r.metrics.band} bands={bands} /></td>
             </tr>

@@ -52,12 +52,12 @@ export class ExportKpi {
     const engineers = decode(d);
     const view = computeDashboard(d.sprints, engineers, toRows(engineers, d.settings), input.filters);
     const cells = new Map(d.engineers.map((e) => [e.id, e.cells]));
-    const header = ['Rank', 'Name', 'Team', 'Designation', 'Sprints', 'Total', 'Avg score', 'Last 3', 'Momentum', 'Rating', ...d.sprints];
+    const header = ['Rank', 'Name', 'Team', 'Designation', 'Sprints', 'Total', 'Avg score', 'Last 6', 'Momentum', 'Rating', ...d.sprints];
     const body = [...view.rows]
       .sort((a, b) => (a.overallRank ?? 1e9) - (b.overallRank ?? 1e9) || a.name.localeCompare(b.name))
       .map((r) => [
         r.overallRank, r.name, r.team, r.designation, r.metrics.sprintsCounted, r2(r.metrics.total), r.metrics.displayAverage,
-        r2(r.metrics.last3), r2(r.metrics.momentum), bandLabel(r.metrics.band, d.settings.bands), ...(cells.get(r.id) ?? []).map(cellText),
+        r2(r.metrics.last6), r2(r.metrics.momentum), bandLabel(r.metrics.band, d.settings.bands), ...(cells.get(r.id) ?? []).map(cellText),
       ]);
     const bytes = this.deps.writer.write([{ name: 'Engineers', rows: [header, ...body] }], input.format);
     return ok({ fileName: `cloudtech-kpi_${d.range.from}-${d.range.to}_${stamp(this.deps.clock.now())}.${input.format}`, contentType: CONTENT_TYPE[input.format], bytes });
