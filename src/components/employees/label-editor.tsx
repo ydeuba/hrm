@@ -36,6 +36,19 @@ export function LabelEditor({ kind, label }: Readonly<{ kind: 'teams' | 'designa
     setError(await errorMessage(res));
   }
 
+  async function remove() {
+    if (!window.confirm(`Delete "${label.name}"? It has no people. Sheets that still use this name will create it again.`)) return;
+    setSaving(true);
+    const res = await fetch(`/api/v1/${kind}/${label.id}`, { method: 'DELETE' }).catch(() => null);
+    setSaving(false);
+    if (res?.ok) {
+      setError(null);
+      router.refresh();
+      return;
+    }
+    setError(await errorMessage(res));
+  }
+
   return (
     <tr className="border-b border-line even:bg-zebra">
       <td className="px-3 py-1.5" colSpan={4}>
@@ -50,6 +63,11 @@ export function LabelEditor({ kind, label }: Readonly<{ kind: 'teams' | 'designa
             <a href={`/print/teams/${label.id}`} target="_blank" rel="noopener" className="text-xs font-semibold text-teal underline-offset-2 hover:underline" aria-label={`Print appraisals for ${label.name}`}>
               Print appraisals
             </a>
+          ) : null}
+          {label.headcount === 0 ? (
+            <button type="button" onClick={remove} disabled={saving} className="rounded-md border border-band-ni px-3 py-1 text-xs font-semibold text-band-ni hover:bg-band-ni hover:text-white disabled:opacity-60" aria-label={`Delete ${label.name}`}>
+              Delete
+            </button>
           ) : null}
           {label.aliases.length ? <span className="text-xs text-muted">also: {label.aliases.join(', ')}</span> : null}
           {error ? <span role="alert" className="text-xs text-band-ni">{error}</span> : null}

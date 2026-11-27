@@ -90,4 +90,14 @@ export class ManageLabels {
     });
     return ok(res.after);
   }
+
+  async remove(input: { kind: LabelKind; id: string; actorId: string }): Promise<Result<LabelRecord, 'NOT_FOUND' | 'IN_USE'>> {
+    const res = await this.deps.labels.remove(input.kind, input.id);
+    if (!res.ok) return err(res.error);
+    await this.deps.audit.record({
+      actorId: input.actorId, action: 'LABEL_DELETE', entity: input.kind === 'team' ? 'Team' : 'Designation', entityId: input.id,
+      before: { name: res.before.name, sortOrder: res.before.sortOrder, aliases: res.before.aliases },
+    });
+    return ok(res.before);
+  }
 }

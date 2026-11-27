@@ -67,4 +67,6 @@ export interface LabelRecord {
 export interface LabelRepository {
   list(kind: LabelKind): Promise<LabelRecord[]>;
   update(kind: LabelKind, id: string, patch: { name?: string; sortOrder?: number }): Promise<{ ok: true; before: LabelRecord; after: LabelRecord } | { ok: false; error: 'NOT_FOUND' | 'NAME_TAKEN' }>;
+  /** Deletes a label nobody is assigned to; its aliases go with it. */
+  remove(kind: LabelKind, id: string): Promise<{ ok: true; before: LabelRecord } | { ok: false; error: 'NOT_FOUND' | 'IN_USE' }>;
 }

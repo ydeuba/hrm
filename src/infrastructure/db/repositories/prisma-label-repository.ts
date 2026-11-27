@@ -31,6 +31,7 @@ interface Strategy {
   promoteAlias(tx: Tx, key: string): Promise<unknown>;
   createCanonical(tx: Tx, id: string, key: string): Promise<unknown>;
   updateLabel(tx: Tx, id: string, data: { name?: string; sortOrder?: number }): Promise<unknown>;
+  deleteLabel(tx: Tx, id: string): Promise<unknown>;
 }
 
 const STRATEGIES: Record<LabelKind, Strategy> = {
@@ -42,6 +43,7 @@ const STRATEGIES: Record<LabelKind, Strategy> = {
     promoteAlias: (tx, key) => tx.teamAlias.update({ where: { normalisedName: key }, data: { source: 'CANONICAL' }, select: { id: true } }),
     createCanonical: (tx, id, key) => tx.teamAlias.create({ data: { teamId: id, normalisedName: key, source: 'CANONICAL' }, select: { id: true } }),
     updateLabel: (tx, id, data) => tx.team.update({ where: { id }, data, select: { id: true } }),
+    deleteLabel: (tx, id) => tx.team.delete({ where: { id }, select: { id: true } }),
   },
   designation: {
     list: (db) => db.designation.findMany({ orderBy: ORDER, select: SELECT }),
@@ -51,6 +53,7 @@ const STRATEGIES: Record<LabelKind, Strategy> = {
     promoteAlias: (tx, key) => tx.designationAlias.update({ where: { normalisedName: key }, data: { source: 'CANONICAL' }, select: { id: true } }),
     createCanonical: (tx, id, key) => tx.designationAlias.create({ data: { designationId: id, normalisedName: key, source: 'CANONICAL' }, select: { id: true } }),
     updateLabel: (tx, id, data) => tx.designation.update({ where: { id }, data, select: { id: true } }),
+    deleteLabel: (tx, id) => tx.designation.delete({ where: { id }, select: { id: true } }),
   },
 };
 
@@ -85,5 +88,18 @@ export class PrismaLabelRepository implements LabelRepository {
     });
     const after = await s.find(this.db, id);
     return after ? { ok: true, before: toRecord(row), after: toRecord(after) } : { ok: false, error: 'NOT_FOUND' };
+  }
+
+  /** Only empty labels can go (E-03-03 AC-3); the Restrict FK on Employee backs this up. */
+  async remove(kind: LabelKind, id: string): Promise<{ ok: true; before: LabelRecord } | { ok: false; error: 'NOT_FOUND' | 'IN_USE' }> {
+    const s = STRATEGIES[kind];
+    const row = await s.find(this.db, id);
+    if (!row) return { ok: false, error: 'NOT_FOUND' };
+    if (row._count.employees > 0) return { ok: false, error: 'IN_USE' };
+    await this.db.$transaction(async (tx) => {
+      await s.deleteLabel(tx, id);
+      await tx.systemState.update({ where: { id: 1 }, data: { settingsRevision: { increment: 1 } }, select: { id: true } });
+    });
+    return { ok: true, before: toRecord(row) };
   }
 }

@@ -10,8 +10,8 @@ import { GET as listEmployees } from '@/app/api/v1/employees/route';
 import { GET as getEmployee, PATCH as patchEmployee } from '@/app/api/v1/employees/[id]/route';
 import { PATCH as unlock } from '@/app/api/v1/employees/[id]/locks/route';
 import { GET as listTeams } from '@/app/api/v1/teams/route';
-import { PATCH as patchTeam } from '@/app/api/v1/teams/[id]/route';
-import { PATCH as patchDesignation } from '@/app/api/v1/designations/[id]/route';
+import { DELETE as deleteTeam, PATCH as patchTeam } from '@/app/api/v1/teams/[id]/route';
+import { DELETE as deleteDesignation, PATCH as patchDesignation } from '@/app/api/v1/designations/[id]/route';
 import { GET as listDesignations } from '@/app/api/v1/designations/route';
 
 const BASE = 'http://localhost:3000';
@@ -162,8 +162,22 @@ describe('teams & designations (E-03-03)', () => {
     expect((await patchTeam(req('/api/v1/teams/nope', 'PATCH', { name: 'X' }), ctx('nope'))).status).toBe(404);
   });
 
-  it('AC-3: there is no delete endpoint for teams or designations', async () => {
-    const teamRoutes = await import('@/app/api/v1/teams/[id]/route');
-    expect('DELETE' in teamRoutes).toBe(false);
+  it('AC-3: a team in use cannot be deleted; an empty one can, and is audited', async () => {
+    const { db } = await getContainer();
+    const teams = await (await listTeams(req('/api/v1/teams'))).json();
+    const devops = teams.find((x: { name: string }) => x.name === 'DevOps');
+    const refused = await deleteTeam(req(`/api/v1/teams/${devops.id}`, 'DELETE'), ctx(devops.id));
+    expect(refused.status).toBe(409);
+    expect(await db.team.count({ where: { id: devops.id } })).toBe(1);
+
+    const empty = await db.team.create({ data: { name: 'Old Squad', aliases: { create: { normalisedName: 'old squad', source: 'CANONICAL' } } } });
+    expect((await deleteTeam(req(`/api/v1/teams/${empty.id}`, 'DELETE'), ctx(empty.id))).status).toBe(204);
+    expect(await db.team.count({ where: { id: empty.id } })).toBe(0);
+    expect(await db.teamAlias.count({ where: { normalisedName: 'old squad' } })).toBe(0);
+    expect(await db.auditEvent.findFirstOrThrow({ where: { action: 'LABEL_DELETE', entityId: empty.id } })).toMatchObject({ entity: 'Team' });
+    expect((await deleteTeam(req(`/api/v1/teams/${empty.id}`, 'DELETE'), ctx(empty.id))).status).toBe(404);
+
+    const lead = (await (await listDesignations(req('/api/v1/designations'))).json()).find((d: { name: string }) => d.name === 'Team Lead');
+    expect((await deleteDesignation(req(`/api/v1/designations/${lead.id}`, 'DELETE'), ctx(lead.id))).status).toBe(204);
   });
 });

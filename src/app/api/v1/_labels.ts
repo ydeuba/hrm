@@ -23,3 +23,16 @@ export const updateLabel = (kind: LabelKind) =>
     }
     return Response.json(result.value);
   });
+
+/** DELETE handler removing a team or designation that has no people (E-03-03 AC-3). */
+export const deleteLabel = (kind: LabelKind) =>
+  withHandler<undefined, undefined, { id: string }>({}, async ({ params, session, container }) => {
+    const result = await container.useCases.manageLabels.remove({ kind, id: params.id, actorId: session.userId });
+    if (!result.ok) {
+      const label = kind === 'team' ? 'Team' : 'Designation';
+      throw result.error === 'NOT_FOUND'
+        ? new HttpError(404, 'NOT_FOUND', `${label} not found`)
+        : new HttpError(409, 'IN_USE', `${label} still has people — move them first`);
+    }
+    return new Response(null, { status: 204 });
+  });
